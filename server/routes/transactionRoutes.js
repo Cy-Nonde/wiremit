@@ -1,12 +1,10 @@
 const express = require("express");
 
-const sqlite3 = require("sqlite3").verbose();
+const sqlite3 = require("sqlite3").verbose;
 
-const router = express.Router();
+const router = express.Router;
 
-import { calculate_fee } from "./calculateFee.js";
-
-import { customers, recipients, transfers } from "./schema.sql";
+const calculate_fee = require ("./calculateFee.js");
 
 const customers = new sqlite3.Database("./customers.db", (err) => {
   
@@ -25,29 +23,34 @@ const customers = new sqlite3.Database("./customers.db", (err) => {
         
         balance DOUBLE NOT NULL DEFAULT 0
 
-      )
+        )
+      `);
 
+    customers.run(`  
       INSERT INTO customers (
       name, 
       balance
       ) 
       VALUES 
       ('Chris Dupher', 1000.00)
+      `);
 
+    customers.run(`
       INSERT INTO customers (
       name, 
       balance
       ) 
       VALUES 
       ('Jane Smith', 500.00)
+      `);
 
+    customers.run(`
       INSERT INTO customers (
       name, 
       balance
       ) 
       VALUES 
       ('Bob Johnson', 250.00)
-
     `);
 
   };
@@ -73,27 +76,36 @@ const recipients = new sqlite3.Database("./recipients.db", (err) => {
 
       )
 
+    `);
+
+    recipients.run(`
       INSERT INTO recipients (
       name, 
       email
       ) 
       VALUES 
       ('Joe Schmoe', 'joe.schmoe@gmail.com')
+      `);
 
+    recipients.run(`
       INSERT INTO recipients (
       name, 
       email
       ) 
       VALUES 
       ('Jay Moe', 'jay.moe@gmail.com')
+      `);
 
+    recipients.run(`
       INSERT INTO recipients (
       name, 
       email
       ) 
       VALUES 
       ('Holl Loe', 'holl.loe@gmail.com')
+    `);
 
+    recipients.run(`
       INSERT INTO recipients (
       name, 
       email
@@ -127,7 +139,7 @@ const transfers = new sqlite3.Database("./transfers.db", (err) => {
 	CHECK(TRIM(recipient) <> ''),
         
         amount DOUBLE NOT NULL,
-  CHECK(TRIM(amount) BETWEEN 10 AND 1000),
+  CHECK(amount BETWEEN 10 AND 1000),
         
         fee DOUBLE,
         
@@ -139,7 +151,9 @@ const transfers = new sqlite3.Database("./transfers.db", (err) => {
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 
       )
+    `);
 
+    transfers.run(`
     INSERT INTO transfers (
       customer, 
       recipient,
@@ -151,7 +165,9 @@ const transfers = new sqlite3.Database("./transfers.db", (err) => {
       ) 
       VALUES 
       ('Chris Dupher', 'Joe Schmoe', 100.00, 3.00, 103.00, 'PAID', CURRENT_TIMESTAMP("now", -3 days))
+      `);
 
+    transfers.run(`
     INSERT INTO transfers (
       customer, 
       recipient,
@@ -163,7 +179,9 @@ const transfers = new sqlite3.Database("./transfers.db", (err) => {
       ) 
       VALUES 
       ('Chris Dupher', 'Jay Moe', 50.00, 1.50, 51.50, 'PENDING', CURRENT_TIMESTAMP("now", -2 days))
+    `);
 
+    transfers.run(`
     INSERT INTO transfers (
       customer, 
       recipient,
@@ -175,7 +193,9 @@ const transfers = new sqlite3.Database("./transfers.db", (err) => {
       ) 
       VALUES 
       ('Chris Dupher', 'Holl Loe', 25.00, 0.75, 25.75, 'FAILED', CURRENT_TIMESTAMP("now", -1 days))
+    `);
 
+    transfers.run(`
     INSERT INTO transfers (
       customer, 
       recipient,
@@ -187,7 +207,9 @@ const transfers = new sqlite3.Database("./transfers.db", (err) => {
       ) 
       VALUES 
       ('Chris Dupher', 'Neil Rushmore', 10.00, 0.30, 10.30, 'CANCELLED', CURRENT_TIMESTAMP("now"))
+    `);
 
+    transfers.run(`
     INSERT INTO transfers (
       customer, 
       recipient,
@@ -199,7 +221,9 @@ const transfers = new sqlite3.Database("./transfers.db", (err) => {
       ) 
       VALUES 
       ('Jane Smith', 'Joe Schmoe', 1000.00, 30.00, 1030.00, 'PAID', CURRENT_TIMESTAMP("now", -5 days))
+      `);
 
+    transfers.run(`
     INSERT INTO transfers (
       customer, 
       recipient,
@@ -211,7 +235,9 @@ const transfers = new sqlite3.Database("./transfers.db", (err) => {
       ) 
       VALUES 
       ('Jane Smith', 'Jay Moe', 500.00, 15.00, 515.00, 'PENDING', CURRENT_TIMESTAMP("now", -4 days))
+      `);
 
+      transfers.run(`
     INSERT INTO transfers (
       customer, 
       recipient,
@@ -223,7 +249,9 @@ const transfers = new sqlite3.Database("./transfers.db", (err) => {
       ) 
       VALUES 
       ('Jane Smith', 'Jay Moe', 500.00, 15.00, 515.00, 'PAID', CURRENT_TIMESTAMP("now", -3 days))
+        `);
 
+    transfers.run(`
     INSERT INTO transfers (
       customer, 
       recipient,
@@ -235,7 +263,9 @@ const transfers = new sqlite3.Database("./transfers.db", (err) => {
       ) 
       VALUES 
       ('Jane Smith', 'Holl Loe', 25.00, 0.75, 25.75, 'FAILED', CURRENT_TIMESTAMP("now", -2 days))
+    `);
 
+    transfers.run(` 
     INSERT INTO transfers (
       customer, 
       recipient,
@@ -247,7 +277,9 @@ const transfers = new sqlite3.Database("./transfers.db", (err) => {
       ) 
       VALUES 
       ('Jane Smith', 'Neil Rushmore', 10.00, 0.30, 10.30, 'CANCELLED', CURRENT_TIMESTAMP("now"))
+    `);
 
+    transfers.run(`
     INSERT INTO transfers (
       customer, 
       recipient,
@@ -259,7 +291,9 @@ const transfers = new sqlite3.Database("./transfers.db", (err) => {
       ) 
       VALUES 
       ('Bob Johnson', 'Neil Rushmore', 10.00, 0.30, 10.30, 'PAID', CURRENT_TIMESTAMP("now"))
+    `);
 
+    transfers.run(`
     INSERT INTO transfers (
       customer, 
       recipient,
@@ -271,7 +305,7 @@ const transfers = new sqlite3.Database("./transfers.db", (err) => {
       ) 
       VALUES 
       ('Bob Johnson', 'Holl Loe', 25.00, 0.75, 25.75, 'PENDING', CURRENT_TIMESTAMP("now", -1 days))
-
+      
     `, (err) => {
       if (err) {
         console.error("Error creating table:", err.message);
