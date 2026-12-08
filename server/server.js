@@ -6,8 +6,8 @@ const cors = require("cors");
 
 const errorHandler = require("./middleware/errorHandler");
 
-// Drug routes
-const { router: drugRoutes } = require("./routes/drugRoutes");
+// Transaction routes
+const { router: transactionRoutes } = require("./routes/transactionRoutes.js");
 
 const app = express();
 
@@ -17,8 +17,8 @@ app.use(helmet());
 app.use(cors());
 app.use(express.static(path.join(__dirname, "../public")));
 
-// Drug routes
-app.use("/api", drugRoutes);
+// Transaction routes
+app.use("/api", transactionRoutes);
 
 // Health Check Endpoint
 app.get("/api/health", async (req, res, next) => {
@@ -45,7 +45,7 @@ app.listen(PORT, async () => {
   await Promise.resolve().then(() => {
     console.log(`
 ======================================================
-    GGS TRACKER
+    wiremit server
     Server Running at http://localhost:${PORT}
 ======================================================
     `);

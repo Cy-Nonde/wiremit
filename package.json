@@ -1,19 +1,17 @@
 {
-  "name": "csc4004",
+  "name": "wiremit",
   "version": "1.0.0",
-  "description": "ggs tracker",
+  "description": "wiremit tps",
   "main": "server/server.js",
   "scripts": {
     "start": "node server/server.js",
     "dev": "node --watch server/server.js"
   },
   "keywords": [
-    "csc4004",
-    "ggs",
-    "express",
-    "tracker"
+    "cy-nonde",
+    "wiremit"
   ],
-  "author": "2020893536",
+  "author": "cy-nonde",
   "license": "ISC",
   "dependencies": {
     "cors": "^2.8.6",
@@ -23,10 +21,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Cy-Nonde/GGS-Tracker.git"
+    "url": "git+https://github.com/Cy-Nonde/wiremit.git"
   },
   "bugs": {
-    "url": "https://github.com/Cy-Nonde/GGS-Tracker/issues"
+    "url": "https://github.com/Cy-Nonde/wiremit/issues"
   },
-  "homepage": "https://github.com/Cy-Nonde/GGS-Tracker#readme"
+  "homepage": "https://github.com/Cy-Nonde/wiremit#readme"
 }

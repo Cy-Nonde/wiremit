@@ -6,7 +6,7 @@ Transaction Processing System
 
 \# Download Repository:
 
-@: `https:github.com/Cy-Nonde/GGS-Tracker`
+@: `https:github.com/Cy-Nonde/wiremit`
 
 
 
@@ -16,7 +16,8 @@ Transaction Processing System
 
 //open a terminal or command line
 
-//install node {Linux: `apt install nodejs npm` || `apk add nodejs npm`}
+//install node {Linux: `apt install nodejs npm` || `apk add nodejs npm`
+                Windows: winget install nodejs}
 
 //run the command below
 
@@ -63,80 +64,5 @@ Open the homepage:
 
 
 \---
-
-
-
-API Endpoints:
-
-
-
-&#x09;POST `/api/druguse`
-
-
-
-&#x09;	success: true
-
-&#x09;	id: this.lastId
-
-
-
-&#x09;	---------------
-
-
-
-&#x09;	success: false
-
-&#x09;	error: err.message
-
-
-
-&#x09;GET `/api/druguse`
-
-
-
-&#x09;	id:
-
-&#x09;	drug\_name:
-
-&#x20;       status:
-
-&#x09;	comments:
-
-&#x09;	created\_at:
-
-
-
-&#x09;GET `/api/checklist`
-
-
-
-&#x09;	eligible: false
-
-&#x09;	daysRemaining: 30
-
-&#x09;	message: No drug use records found
-
-
-
-&#x09;	-------------------------------
-
-
-
-&#x09;	eligible: true
-
-&#x09;	`currentMonth`
-
-&#x09;	records: rows
-
-
-
-\---
-
-
-
-Tag link: https://github.com/Cy-Nonde/GGS-Tracker/releases/tag/v1.0.2
-
-Commit SHA: cd5ec9c4f391812658a8d4bf882d95c72a491991
-
 
 
