@@ -1,0 +1,32 @@
+{
+  "name": "csc4004",
+  "version": "1.0.0",
+  "description": "ggs tracker",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js"
+  },
+  "keywords": [
+    "csc4004",
+    "ggs",
+    "express",
+    "tracker"
+  ],
+  "author": "2020893536",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^4.22.2",
+    "helmet": "^7.2.0",
+    "sqlite3": "^6.0.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Cy-Nonde/GGS-Tracker.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Cy-Nonde/GGS-Tracker/issues"
+  },
+  "homepage": "https://github.com/Cy-Nonde/GGS-Tracker#readme"
+}
