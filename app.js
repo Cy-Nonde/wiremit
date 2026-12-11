@@ -1,8 +1,8 @@
-require("./initDb");
+require("./server/routes/initDb");
 
 const express = require("express");
 
-const transactionRoutes = require("./routes/transactionRoutes");
+const transactionRoutes = require("./server/routes/transactionRoutes");
 
 const app = express();
 
