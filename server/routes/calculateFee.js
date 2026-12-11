@@ -1,12 +1,11 @@
-function calculate_fee (amount) {
-    const fee = amount * 0.03; // 3% fee
-        if (fee < 2.00) {
-            const fee = 2.00;
-        }
+function calculate_fee(amount) {
+    let fee = amount * 0.03;
+
+    if (fee < 2.00) {
+        fee = 2.00;
     }
 
-    calculate_fee();
+    return Number(fee.toFixed(2));
+}
 
-module.exports = {
-    calculate_fee
-};
+module.exports = calculate_fee;
