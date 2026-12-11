@@ -29,7 +29,7 @@ npm ci
 
 //within the same terminal/command line, run the command below
 
-npm start
+node app.js
 
 
 
@@ -39,7 +39,7 @@ npm start
 
 
 
-Server runs at `http://localhost:8080`
+Server runs at `http://localhost:3000`
 
 
 
@@ -47,22 +47,6 @@ Server runs at `http://localhost:8080`
 
 
 
-Open the homepage:
 
-&#x20;   
-
-&#x09;`http://localhost:8080/index.html`
-
-
-
-&#x20;    //The public folder is being served so,
-
-&#x09;`http://localhost:8080`
-
-&#x09;	\_\_as well//
-
-
-
-\---
 
 
