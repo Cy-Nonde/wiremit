@@ -1,426 +1,209 @@
 const express = require("express");
+const sqlite3 = require("sqlite3").verbose();
 
-const sqlite3 = require("sqlite3").verbose;
+const router = express.Router();
 
-const router = express.Router;
+const calculateFee = require("./calculateFee");
 
-const calculate_fee = require ("./calculateFee.js");
-
-const customers = new sqlite3.Database("./customers.db", (err) => {
-  
+const db = new sqlite3.Database("./app.db", (err) => {
   if (err) {
-    console.error("Customers Database Error:", err.message);
+    console.error("Database Error:", err.message);
   } else {
-    console.log("Connected to Customers database.");
-
-    customers.run(`
-      
-      CREATE TABLE IF NOT EXISTS customers (
-      
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        
-        name TEXT NOT NULL,
-        
-        balance DOUBLE NOT NULL DEFAULT 0
-
-        )
-      `);
-
-    customers.run(`  
-      INSERT INTO customers (
-      name, 
-      balance
-      ) 
-      VALUES 
-      ('Chris Dupher', 1000.00)
-      `);
-
-    customers.run(`
-      INSERT INTO customers (
-      name, 
-      balance
-      ) 
-      VALUES 
-      ('Jane Smith', 500.00)
-      `);
-
-    customers.run(`
-      INSERT INTO customers (
-      name, 
-      balance
-      ) 
-      VALUES 
-      ('Bob Johnson', 250.00)
-    `);
-
-  };
-
+    console.log("Connected to app database.");
+  }
 });
-
-const recipients = new sqlite3.Database("./recipients.db", (err) => {
-  
-  if (err) {
-    console.error("Recipients Database Error:", err.message);
-  } else {
-    console.log("Connected to Recipients database.");
-
-    recipients.run(`
-
-      CREATE TABLE IF NOT EXISTS recipients (
-
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        
-        name TEXT NOT NULL,
-        
-        email TEXT NOT NULL
-
-      )
-
-    `);
-
-    recipients.run(`
-      INSERT INTO recipients (
-      name, 
-      email
-      ) 
-      VALUES 
-      ('Joe Schmoe', 'joe.schmoe@gmail.com')
-      `);
-
-    recipients.run(`
-      INSERT INTO recipients (
-      name, 
-      email
-      ) 
-      VALUES 
-      ('Jay Moe', 'jay.moe@gmail.com')
-      `);
-
-    recipients.run(`
-      INSERT INTO recipients (
-      name, 
-      email
-      ) 
-      VALUES 
-      ('Holl Loe', 'holl.loe@gmail.com')
-    `);
-
-    recipients.run(`
-      INSERT INTO recipients (
-      name, 
-      email
-      ) 
-      VALUES 
-      ('Neil Rushmore', 'neil.rushmore@gmail.com')
-
-    `);
-
-  };
-
-});
-
-const transfers = new sqlite3.Database("./transfers.db", (err) => {
-  
-  if (err) {
-    console.error("Transfers Database Error:", err.message);
-  } else {
-    console.log("Connected to Transfers database.");
-
-    transfers.run(`
-
-      CREATE TABLE IF NOT EXISTS transfers (
-
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        
-        customer TEXT NOT NULL,
-  CHECK(TRIM(customer) <> ''),
-
-        recipient TEXT NOT NULL
-	CHECK(TRIM(recipient) <> ''),
-        
-        amount DOUBLE NOT NULL,
-  CHECK(amount BETWEEN 10 AND 1000),
-        
-        fee DOUBLE,
-        
-        total DOUBLE NOT NULL,
-
-        status NOT NULL
-  CHECK(TRIM(status) IN ('PENDING', 'PAID', 'FAILED', 'CANCELLED')),
-        
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-
-      )
-    `);
-
-    transfers.run(`
-    INSERT INTO transfers (
-      customer, 
-      recipient,
-      amount,
-      fee,
-      total,
-      status,
-      created_at
-      ) 
-      VALUES 
-      ('Chris Dupher', 'Joe Schmoe', 100.00, 3.00, 103.00, 'PAID', CURRENT_TIMESTAMP("now", -3 days))
-      `);
-
-    transfers.run(`
-    INSERT INTO transfers (
-      customer, 
-      recipient,
-      amount,
-      fee,
-      total,
-      status,
-      created_at
-      ) 
-      VALUES 
-      ('Chris Dupher', 'Jay Moe', 50.00, 1.50, 51.50, 'PENDING', CURRENT_TIMESTAMP("now", -2 days))
-    `);
-
-    transfers.run(`
-    INSERT INTO transfers (
-      customer, 
-      recipient,
-      amount,
-      fee,
-      total,
-      status,
-      created_at
-      ) 
-      VALUES 
-      ('Chris Dupher', 'Holl Loe', 25.00, 0.75, 25.75, 'FAILED', CURRENT_TIMESTAMP("now", -1 days))
-    `);
-
-    transfers.run(`
-    INSERT INTO transfers (
-      customer, 
-      recipient,
-      amount,
-      fee,
-      total,
-      status,
-      created_at
-      ) 
-      VALUES 
-      ('Chris Dupher', 'Neil Rushmore', 10.00, 0.30, 10.30, 'CANCELLED', CURRENT_TIMESTAMP("now"))
-    `);
-
-    transfers.run(`
-    INSERT INTO transfers (
-      customer, 
-      recipient,
-      amount,
-      fee,
-      total,
-      status,
-      created_at
-      ) 
-      VALUES 
-      ('Jane Smith', 'Joe Schmoe', 1000.00, 30.00, 1030.00, 'PAID', CURRENT_TIMESTAMP("now", -5 days))
-      `);
-
-    transfers.run(`
-    INSERT INTO transfers (
-      customer, 
-      recipient,
-      amount,
-      fee,
-      total,
-      status,
-      created_at
-      ) 
-      VALUES 
-      ('Jane Smith', 'Jay Moe', 500.00, 15.00, 515.00, 'PENDING', CURRENT_TIMESTAMP("now", -4 days))
-      `);
-
-      transfers.run(`
-    INSERT INTO transfers (
-      customer, 
-      recipient,
-      amount,
-      fee,
-      total,
-      status,
-      created_at
-      ) 
-      VALUES 
-      ('Jane Smith', 'Jay Moe', 500.00, 15.00, 515.00, 'PAID', CURRENT_TIMESTAMP("now", -3 days))
-        `);
-
-    transfers.run(`
-    INSERT INTO transfers (
-      customer, 
-      recipient,
-      amount,
-      fee,
-      total,
-      status,
-      created_at
-      ) 
-      VALUES 
-      ('Jane Smith', 'Holl Loe', 25.00, 0.75, 25.75, 'FAILED', CURRENT_TIMESTAMP("now", -2 days))
-    `);
-
-    transfers.run(` 
-    INSERT INTO transfers (
-      customer, 
-      recipient,
-      amount,
-      fee,
-      total,
-      status,
-      created_at
-      ) 
-      VALUES 
-      ('Jane Smith', 'Neil Rushmore', 10.00, 0.30, 10.30, 'CANCELLED', CURRENT_TIMESTAMP("now"))
-    `);
-
-    transfers.run(`
-    INSERT INTO transfers (
-      customer, 
-      recipient,
-      amount,
-      fee,
-      total,
-      status,
-      created_at
-      ) 
-      VALUES 
-      ('Bob Johnson', 'Neil Rushmore', 10.00, 0.30, 10.30, 'PAID', CURRENT_TIMESTAMP("now"))
-    `);
-
-    transfers.run(`
-    INSERT INTO transfers (
-      customer, 
-      recipient,
-      amount,
-      fee,
-      total,
-      status,
-      created_at
-      ) 
-      VALUES 
-      ('Bob Johnson', 'Holl Loe', 25.00, 0.75, 25.75, 'PENDING', CURRENT_TIMESTAMP("now", -1 days))
-      
-    `, (err) => {
-      if (err) {
-        console.error("Error creating table:", err.message);
-      } else {
-        console.log("transfers table ready.");
-      }
-    }); //closes transfer.run
-  } //closes first else
-}); //closes database connector
 
 router.get("/health", (req, res) => {
-  
-    const { customers, recipients, transfers } = require("./transactionRoutes");
-
-    const { customers, recipients, transfers } = req.body;
-  
-      if (!req.body) {
-  
-        return res.status(500).json({ status: "error", message: "Database connection failed" });
-  
-     } else {
-  
-      return res.status(200).json({ status: "ok" });
-  
-    }
-
+  res.status(200).json({
+    status: "ok"
   });
+});
 
 router.post("/transfers", (req, res) => {
-  
   const { customerId, recipientId, amount } = req.body;
-  if ( customerId || recipientId || !amount < 10 || !amount > 1000 ) { 
-      
-    const fee = calculate_fee(amount);
-      
-      const total = amount + fee;
-      
-      transfers.status = "PENDING";
 
-      return res.status(201).json({ fee, total });
-
-} else {
-
+  if (
+    !customerId ||
+    !recipientId ||
+    amount === undefined ||
+    amount < 10 ||
+    amount > 1000
+  ) {
     return res.status(400).json({
-
       success: false,
-
-      message: "invalid input",
-
+      message: "Invalid input"
     });
-
   }
 
+  db.get(
+    "SELECT id FROM customers WHERE id = ?",
+    [customerId],
+    (customerErr, customer) => {
+      if (customerErr) {
+        return res.status(500).json({
+          error: customerErr.message
+        });
+      }
+
+      if (!customer) {
+        return res.status(404).json({
+          error: "Customer not found"
+        });
+      }
+
+      db.get(
+        "SELECT id FROM recipients WHERE id = ?",
+        [recipientId],
+        (recipientErr, recipient) => {
+          if (recipientErr) {
+            return res.status(500).json({
+              error: recipientErr.message
+            });
+          }
+
+          if (!recipient) {
+            return res.status(404).json({
+              error: "Recipient not found"
+            });
+          }
+
+          const fee = calculateFee(amount);
+          const total = amount + fee;
+
+          db.run(
+            `
+            INSERT INTO transfers (
+              customer_id,
+              recipient_id,
+              amount,
+              fee,
+              total,
+              status
+            )
+            VALUES (?, ?, ?, ?, ?, ?)
+            `,
+            [
+              customerId,
+              recipientId,
+              amount,
+              fee,
+              total,
+              "PENDING"
+            ],
+            function (err) {
+              if (err) {
+                return res.status(500).json({
+                  error: err.message
+                });
+              }
+
+              return res.status(201).json({
+                id: this.lastID,
+                amount,
+                fee,
+                total,
+                status: "PENDING"
+              });
+            }
+          );
+        }
+      );
+    }
+  );
 });
 
 router.get("/transfers/:id", (req, res) => {
+  db.get(
+    `
+    SELECT
+      t.*,
+      c.name AS customer,
+      r.name AS recipient
+    FROM transfers t
+    JOIN customers c
+      ON c.id = t.customer_id
+    JOIN recipients r
+      ON r.id = t.recipient_id
+    WHERE t.id = ?
+    `,
+    [req.params.id],
+    (err, row) => {
+      if (err) {
+        return res.status(500).json({
+          error: err.message
+        });
+      }
 
-  if (req.url.match("/transfers/:id")) {
-    return fetch(`/transfers/${req.params.id}`)
-      .then((response) => response.json())
-      .then((data) => {
-        res.json(data);
-      })
-    } else {
-      res.status(404).json({ error: "Invalid endpoint" });
+      if (!row) {
+        return res.status(404).json({
+          error: "Transfer not found"
+        });
+      }
+
+      res.json(row);
     }
-
+  );
 });
 
 router.patch("/transfers/:id/cancel", (req, res) => {
+  db.run(
+    `
+    UPDATE transfers
+    SET status = 'CANCELLED'
+    WHERE id = ?
+    AND status = 'PENDING'
+    `,
+    [req.params.id],
+    function (err) {
+      if (err) {
+        return res.status(500).json({
+          error: err.message
+        });
+      }
 
-  if (req.url.match("/transfers/:id/cancel")) {
-      
-    res.body = JSON.stringify({ status: "CANCELLED" })
+      if (this.changes === 0) {
+        return res.status(409).json({
+          error: "Transfer is not pending"
+        });
+      }
 
-  } else {
-    res.status(409).json({ error: "Transfer is not pending" });
-  }
-
+      res.json({
+        success: true,
+        status: "CANCELLED"
+      });
+    }
+  );
 });
 
 router.get("/customers/:id/transfers", (req, res) => {
+  let sql = `
+    SELECT
+      t.*,
+      r.name AS recipient
+    FROM transfers t
+    JOIN recipients r
+      ON r.id = t.recipient_id
+    WHERE t.customer_id = ?
+  `;
 
-  if (req.url.match("/customers/:id/transfers")) {
+  const params = [req.params.id];
 
-    const { status } = req.query;
+  if (req.query.status) {
+    sql += " AND t.status = ?";
+    params.push(req.query.status.toUpperCase());
+  }
 
-    return fetch(`/customers/${req.params.id}/transfers`)
-      .then((response) => response.json())
-      .then((data) => {
-        res.json(data);
-      })
-  
-    } else if (req.query.status) {
-      return fetch(`/customers/${req.params.id}/transfers?status=${req.query.status}`)
-        .then((response) => response.json()) 
-        .then((data) => {
-          res.json(data);
-        })
+  sql += " ORDER BY t.created_at DESC";
+
+  db.all(sql, params, (err, rows) => {
+    if (err) {
+      return res.status(500).json({
+        error: err.message
+      });
     }
-    
-});
-      
-//router.get("/transfer", (req, res) => {
-  //transfers.all(
-    //"SELECT * FROM transfer ORDER BY updated_at DESC, id DESC",
-    //[],
-    //(err, rows) => {
-      //if (err) {
-        //return res.status(500).json(err);
-      //}
 
-      //res.json(rows);
-    //}
-  //);
-//});
+    res.json(rows);
+  });
+});
 
 module.exports = router;
