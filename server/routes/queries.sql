@@ -1,10 +1,26 @@
-SELECT t.customer, t.recipient FROM transfers t WHERE t.status = "PENDING" AND t.created_at - CURRENT_TIMESTAMP() > 1 hour;
+SELECT
+    c.name AS customer,
+    r.name AS recipient
+FROM transfers t
+JOIN customers c ON c.id = t.customer_id
+JOIN recipients r ON r.id = t.recipient_id
+WHERE t.status = 'PENDING'
+AND t.created_at <= datetime('now', '-1 hour');
 
 
+SELECT
+    c.name,
+    SUM(t.amount) AS total_amount,
+    SUM(t.fee) AS total_fee
+FROM transfers t
+JOIN customers c
+    ON c.id = t.customer_id
+GROUP BY c.id, c.name
+ORDER BY total_amount DESC;
 
-SELECT total(t.amount) as total_amount, total(t.fee) as total_fee, t.customer FROM transfers t GROUP BY total(t.amount), total(t.fee) ORDER BY total(t.amount), total(t.fee) DESC;
 
-
-
-
-SELECT name FROM customers c WHERE c.name NOT IN (SELECT t.customer FROM transfers t);
+SELECT c.name
+FROM customers c
+LEFT JOIN transfers t
+    ON c.id = t.customer_id
+WHERE t.id IS NULL;
